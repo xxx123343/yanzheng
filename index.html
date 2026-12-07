@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>游戏入口</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f5f7fc;
+      color: #20263a;
+      font-family: Inter, system-ui, sans-serif;
+    }
+    main { width: min(100%, 320px); }
+    label { display: block; margin-bottom: 10px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #707b94;
+      border-radius: 10px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      font-size: 18px;
+    }
+    input:focus { outline: 2px solid #3d5ad5; outline-offset: 2px; }
+    input[aria-invalid="true"] { border-color: #ab203a; }
+    #message { min-height: 1.5em; margin: 8px 0 0; color: #ab203a; }
+  </style>
+</head>
+<body>
+  <main>
+    <label for="code">输入三位验证码</label>
+    <input id="code" type="text" inputmode="numeric" autocomplete="off"
+           aria-describedby="message">
+    <p id="message" role="status"></p>
+    <a id="game-link" href="https://xxx123343.github.io/game" hidden>进入游戏</a>
+    <noscript>请用浏览器打开此网页，以启用验证码和跳转功能。</noscript>
+  </main>
+  <script>
+    const code = document.getElementById('code');
+    const message = document.getElementById('message');
+    const gameLink = document.getElementById('game-link');
+
+    function checkCode(event) {
+      if (event.isComposing) return;
+      const value = code.value.normalize('NFKC').trim();
+      const valid = value === '325';
+      const invalid = !valid && value.length >= 3;
+      const alreadyVerified = !gameLink.hidden;
+
+      code.setAttribute('aria-invalid', String(invalid));
+      gameLink.hidden = !valid;
+      message.textContent = valid ? '验证码正确。若未自动跳转，请点击下方链接。'
+        : invalid ? '验证码有误，请重试。' : '';
+
+      if (valid && !alreadyVerified) {
+        try {
+          window.location.assign(gameLink.href);
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+    }
+
+    code.addEventListener('input', checkCode);
+    code.addEventListener('compositionend', checkCode);
+    code.addEventListener('change', checkCode);
+  </script>
+</body>
+</html>
